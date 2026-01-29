@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập: Bài 12a - Hàm IF & Quy Tắc 50-30-20</title>
+    <!-- Tailwind CSS (để thiết kế giao diện nhanh) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome (để lấy icon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Tông màu chủ đạo */
+        :root {
+            --color-yellow: #FFD54F; /* Vàng nền/nhấn */
+            --color-blue: #1A237E;   /* Xanh đậm (Text/Header) */
+            --color-pink: #C2185B;   /* Hồng đậm (Nút/Điểm nhấn) */
+            --bg-body: #FFF9C4;      /* Vàng nhạt cho nền web */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--color-blue);
+        }
+
+        /* Tiêu đề & Header */
+        .header-bg {
+            background: linear-gradient(135deg, var(--color-blue), #283593);
+            color: white;
+            border-bottom: 5px solid var(--color-pink);
+        }
+
+        /* Card câu hỏi */
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            background-color: var(--color-yellow);
+            color: var(--color-blue);
+            font-weight: bold;
+            border-radius: 13px 13px 0 0;
+            padding: 10px 15px;
+            border-bottom: 2px solid var(--color-blue);
+        }
+
+        /* --- KÉO THẢ STYLE --- */
+        .draggable-item {
+            cursor: grab;
+            background-color: white;
+            border: 2px solid var(--color-blue);
+            color: var(--color-blue);
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin: 5px;
+            display: inline-block;
+            font-weight: 600;
+            user-select: none;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+            background-color: var(--color-yellow);
+        }
+        .drop-zone {
+            min-height: 120px;
+            background-color: #F3F4F6;
+            border: 2px dashed #9CA3AF;
+            border-radius: 10px;
+            padding: 10px;
+            transition: background-color 0.2s;
+        }
+        .drop-zone.drag-over {
+            background-color: #E8F5E9;
+            border-color: #4CAF50;
+        }
+
+        /* --- NỐI (MATCHING) STYLE --- */
+        .match-item {
+            cursor: pointer;
+            padding: 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+        .match-item:hover {
+            background-color: #EEF2FF;
+        }
+        .match-item.selected {
+            border-color: var(--color-pink);
+            background-color: #FCE4EC;
+            font-weight: bold;
+        }
+        .match-item.paired {
+            cursor: default;
+            opacity: 0.9;
+        }
+        /* Màu sắc cho các cặp đã nối */
+        .pair-color-1 { background-color: #BBDEFB !important; border-color: #1976D2 !important; }
+        .pair-color-2 { background-color: #C8E6C9 !important; border-color: #388E3C !important; }
+        .pair-color-3 { background-color: #FFECB3 !important; border-color: #FFA000 !important; }
+
+        /* --- TRẮC NGHIỆM & ĐÚNG SAI --- */
+        .option-label {
+            display: block;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #E5E7EB;
+            margin-bottom: 5px;
+            transition: background 0.2s;
+        }
+        .option-label:hover {
+            background-color: #FFFDE7;
+        }
+        input[type="radio"]:checked + span {
+            color: var(--color-pink);
+            font-weight: bold;
+        }
+
+        /* --- NÚT BẤM --- */
+        .btn-action {
+            background-color: var(--color-pink);
+            color: white;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 0 #880E4F;
+            transition: transform 0.1s;
+        }
+        .btn-action:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .btn-reset {
+            background-color: #757575;
+            box-shadow: 0 4px 0 #424242;
+        }
+
+        /* --- KẾT QUẢ --- */
+        .correct-border { border-color: #00C853 !important; background-color: #E8F5E9; }
+        .wrong-border { border-color: #D50000 !important; background-color: #FFEBEE; }
+        .feedback-text { font-size: 0.9rem; margin-top: 10px; font-weight: bold; display: none; }
+        
+        .score-board {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 2px solid var(--color-pink);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Header -->
+    <header class="header-bg p-6 text-center shadow-lg relative">
+        <h1 class="text-2xl md:text-3xl font-extrabold uppercase mb-2">
+            <i class="fa-solid fa-calculator mr-2 text-yellow-300"></i> Phiếu Học Tập Tin Học 9
+        </h1>
+        <h2 class="text-xl md:text-2xl font-bold text-yellow-300">Bài 12a: SỬ DỤNG HÀM IF (QUY TẮC 50–30–20)</h2>
+        <p class="mt-2 text-sm md:text-base opacity-90">Hoàn thành các bài tập bên dưới để nắm vững kiến thức nhé!</p>
+        
+        <!-- Score Pop-up -->
+        <div id="scoreDisplay" class="score-board animate-bounce">
+            <div class="text-center">
+                <span class="block text-gray-500 text-xs uppercase">Điểm số</span>
+                <span id="scoreValue" class="text-3xl font-bold text-pink-700">0/10</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-4xl mx-auto p-4 space-y-8">
+
+        <!-- THÔNG TIN HỌC SINH -->
+        <div class="bg-white p-4 rounded-xl shadow-md border-l-4 border-pink-600 flex flex-col md:flex-row gap-4 justify-between items-center">
+            <div class="w-full md:w-2/3">
+                <label class="block text-blue-900 font-bold mb-1"><i class="fa-solid fa-user-pen mr-2"></i>Họ và tên học sinh:</label>
+                <input type="text" id="student-name" class="w-full p-2 border-2 border-blue-100 rounded-lg focus:border-pink-600 outline-none transition" placeholder="Nhập họ và tên của em...">
+            </div>
+            <div class="w-full md:w-1/3">
+                <label class="block text-blue-900 font-bold mb-1"><i class="fa-solid fa-layer-group mr-2"></i>Lớp:</label>
+                <input type="text" id="student-class" class="w-full p-2 border-2 border-blue-100 rounded-lg focus:border-pink-600 outline-none transition" placeholder="Ví dụ: 9A1">
+            </div>
+        </div>
+
+        <!-- PHẦN 1: KÉO THẢ -->
+        <div class="question-card" id="card-1">
+            <div class="card-header">
+                <i class="fa-solid fa-hand-pointer mr-2"></i> 1. Kéo thả vào nhóm phù hợp (2.5 điểm)
+            </div>
+            <div class="p-4">
+                <p class="mb-4 italic text-sm text-gray-600">Kéo các mục chi tiêu màu trắng vào đúng 3 ô phân loại bên dưới.</p>
+                
+                <!-- Items container -->
+                <div id="drag-items" class="flex flex-wrap gap-2 mb-6 p-4 bg-blue-50 rounded-lg min-h-[60px] justify-center">
+                    <div class="draggable-item" draggable="true" id="item-an" data-target="essential">Tiền ăn</div>
+                    <div class="draggable-item" draggable="true" id="item-hoc" data-target="essential">Tiền học thêm</div>
+                    <div class="draggable-item" draggable="true" id="item-ao" data-target="wants">Mua quần áo</div>
+                    <div class="draggable-item" draggable="true" id="item-dulich" data-target="wants">Du lịch</div>
+                    <div class="draggable-item" draggable="true" id="item-tk" data-target="savings">Tiết kiệm ngân hàng</div>
+                </div>
+
+                <!-- Drop Zones Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Zone 1 -->
+                    <div class="text-center">
+                        <h4 class="font-bold text-blue-800 mb-2">Nhu cầu thiết yếu</h4>
+                        <div class="drop-zone" id="zone-essential" data-type="essential"></div>
+                    </div>
+                    <!-- Zone 2 -->
+                    <div class="text-center">
+                        <h4 class="font-bold text-blue-800 mb-2">Mong muốn cá nhân</h4>
+                        <div class="drop-zone" id="zone-wants" data-type="wants"></div>
+                    </div>
+                    <!-- Zone 3 -->
+                    <div class="text-center">
+                        <h4 class="font-bold text-blue-800 mb-2">Tiết kiệm</h4>
+                        <div class="drop-zone" id="zone-savings" data-type="savings"></div>
+                    </div>
+                </div>
+                <div class="feedback-text text-red-600" id="feedback-1"></div>
+            </div>
+        </div>
+
+        <!-- PHẦN 2: NỐI -->
+        <div class="question-card" id="card-2">
+            <div class="card-header">
+                <i class="fa-solid fa-link mr-2"></i> 2. Nối thành phần hàm IF (1.5 điểm)
+            </div>
+            <div class="p-4">
+                <p class="mb-4 italic text-sm text-gray-600">Chọn 1 ô bên trái, sau đó chọn 1 ô bên phải để nối chúng lại với nhau.</p>
+                
+                <div class="grid grid-cols-2 gap-8 relative">
+                    <!-- Column Left -->
+                    <div class="space-y-4" id="col-left">
+                        <div class="match-item" data-id="logic">logical_test</div>
+                        <div class="match-item" data-id="true">value_if_true</div>
+                        <div class="match-item" data-id="false">value_if_false</div>
+                    </div>
+
+                    <!-- Column Right -->
+                    <div class="space-y-4" id="col-right">
+                        <div class="match-item" data-match="true">Giá trị trả về khi ĐÚNG</div>
+                        <div class="match-item" data-match="false">Giá trị trả về khi SAI</div>
+                        <div class="match-item" data-match="logic">Điều kiện kiểm tra</div>
+                    </div>
+                </div>
+                 <button onclick="resetMatching()" class="mt-4 text-xs bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded text-gray-700"><i class="fa-solid fa-rotate-left"></i> Nối lại phần này</button>
+                 <div class="feedback-text text-red-600" id="feedback-2"></div>
+            </div>
+        </div>
+
+        <!-- PHẦN 3: TRẮC NGHIỆM -->
+        <div class="question-card" id="card-3">
+            <div class="card-header">
+                <i class="fa-solid fa-circle-check mr-2"></i> 3. Trắc nghiệm (2 điểm)
+            </div>
+            <div class="p-4 space-y-6">
+                <!-- Câu 1 -->
+                <div id="mc-q1">
+                    <p class="font-bold mb-2">Câu 1: Công thức đúng của hàm IF là:</p>
+                    <label class="option-label"><input type="radio" name="q1" value="A"> <span>A. =IF(value_if_true, logical_test, value_if_false)</span></label>
+                    <label class="option-label"><input type="radio" name="q1" value="B"> <span>B. =IF(logical_test, value_if_true, value_if_false)</span></label>
+                    <label class="option-label"><input type="radio" name="q1" value="C"> <span>C. =IF(logical_test, value_if_false, value_if_true)</span></label>
+                    <label class="option-label"><input type="radio" name="q1" value="D"> <span>D. =IF(value_if_false, logical_test, value_if_true)</span></label>
+                    <div class="feedback-text text-red-600" id="feedback-3-1"></div>
+                </div>
+
+                <!-- Câu 2 -->
+                <div id="mc-q2" class="border-t pt-4">
+                    <p class="font-bold mb-2">Câu 2: Theo quy tắc 50–30–20, chi cho nhu cầu thiết yếu chiếm:</p>
+                    <label class="option-label"><input type="radio" name="q2" value="A"> <span>A. 20%</span></label>
+                    <label class="option-label"><input type="radio" name="q2" value="B"> <span>B. 30%</span></label>
+                    <label class="option-label"><input type="radio" name="q2" value="C"> <span>C. 50%</span></label>
+                    <label class="option-label"><input type="radio" name="q2" value="D"> <span>D. 70%</span></label>
+                    <div class="feedback-text text-red-600" id="feedback-3-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PHẦN 4: ĐÚNG SAI -->
+        <div class="question-card" id="card-4">
+            <div class="card-header">
+                <i class="fa-solid fa-toggle-on mr-2"></i> 4. Đúng hay Sai? (2 điểm)
+            </div>
+            <div class="p-4">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-blue-900">
+                            <th class="py-2">Phát biểu</th>
+                            <th class="py-2 text-center w-16">Đ</th>
+                            <th class="py-2 text-center w-16">S</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b" id="tf-row-1">
+                            <td class="py-3">a. Hàm IF chỉ trả về một giá trị duy nhất.</td>
+                            <td class="text-center"><input type="radio" name="tf1" value="D"></td>
+                            <td class="text-center"><input type="radio" name="tf1" value="S"></td>
+                        </tr>
+                         <tr class="border-b" id="tf-row-2">
+                            <td class="py-3">b. logical_test là điều kiện kiểm tra.</td>
+                            <td class="text-center"><input type="radio" name="tf2" value="D"></td>
+                            <td class="text-center"><input type="radio" name="tf2" value="S"></td>
+                        </tr>
+                        <tr class="border-b" id="tf-row-3">
+                            <td class="py-3">c. Nếu tỉ lệ chi > 50% thì nhận xét “Nhiều hơn”.</td>
+                            <td class="text-center"><input type="radio" name="tf3" value="D"></td>
+                            <td class="text-center"><input type="radio" name="tf3" value="S"></td>
+                        </tr>
+                        <tr id="tf-row-4">
+                            <td class="py-3">d. Hàm IF không dùng trong bảng tính.</td>
+                            <td class="text-center"><input type="radio" name="tf4" value="D"></td>
+                            <td class="text-center"><input type="radio" name="tf4" value="S"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="feedback-text text-red-600" id="feedback-4"></div>
+            </div>
+        </div>
+
+        <!-- PHẦN 5: TÌNH HUỐNG -->
+        <div class="question-card" id="card-5">
+            <div class="card-header">
+                <i class="fa-solid fa-keyboard mr-2"></i> 5. Viết công thức (2 điểm)
+            </div>
+            <div class="p-4">
+                <div class="bg-blue-50 p-4 rounded-lg mb-4 border border-blue-200">
+                    <p class="font-bold">Tình huống:</p>
+                    <p>Trong bảng tính, ô <span class="font-mono bg-white px-1 border">B2</span> chứa giá trị tỉ lệ chi tiêu cho nhu cầu thiết yếu (ví dụ: 55%).</p>
+                    <p class="mt-2">Hãy viết công thức IF để kiểm tra:</p>
+                    <ul class="list-disc ml-6 mt-1 text-sm">
+                        <li>Nếu <strong>B2 lớn hơn 50%</strong> thì trả về chữ <strong>"Nhiều hơn"</strong></li>
+                        <li>Ngược lại trả về chữ <strong>"Ít hơn"</strong></li>
+                    </ul>
+                </div>
+                <div class="mt-2">
+                    <label class="block font-bold mb-1 text-pink-700">Nhập công thức của em:</label>
+                    <input type="text" id="input-formula" class="w-full p-3 border-2 border-gray-300 rounded-lg font-mono focus:border-blue-800 outline-none" placeholder="=IF(...)">
+                </div>
+                <div class="feedback-text text-red-600" id="feedback-5"></div>
+            </div>
+        </div>
+
+        <!-- NÚT CHỨC NĂNG -->
+        <div class="flex flex-col md:flex-row justify-center gap-4 mt-8 mb-12">
+            <button onclick="checkAnswers()" class="btn-action text-lg">
+                <i class="fa-solid fa-check-double mr-2"></i> CHẤM ĐIỂM
+            </button>
+            <button onclick="resetQuiz()" class="btn-action btn-reset text-lg">
+                <i class="fa-solid fa-rotate-right mr-2"></i> LÀM LẠI
+            </button>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* --- 1. LOGIC KÉO THẢ --- */
+        const draggables = document.querySelectorAll('.draggable-item');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const originalParent = document.getElementById('drag-items');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+                draggable.style.opacity = '0.5';
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+                draggable.style.opacity = '1';
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const draggable = document.querySelector('.dragging');
+                if(draggable) {
+                    zone.appendChild(draggable);
+                }
+            });
+        });
+
+        // Hỗ trợ kéo thả ngược lại vùng chứa ban đầu
+        originalParent.addEventListener('dragover', e => { e.preventDefault(); });
+        originalParent.addEventListener('drop', e => {
+            e.preventDefault();
+            const draggable = document.querySelector('.dragging');
+            if(draggable) originalParent.appendChild(draggable);
+        });
+
+
+        /* --- 2. LOGIC NỐI (MATCHING) --- */
+        let selectedLeft = null;
+        const leftItems = document.querySelectorAll('#col-left .match-item');
+        const rightItems = document.querySelectorAll('#col-right .match-item');
+        let pairs = []; // Lưu trữ các cặp đã nối: {leftId, rightMatch, colorClass}
+        const colors = ['pair-color-1', 'pair-color-2', 'pair-color-3'];
+        let colorIndex = 0;
+
+        leftItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('paired')) return;
+                
+                // Bỏ chọn cũ
+                if (selectedLeft) selectedLeft.classList.remove('selected');
+                
+                selectedLeft = item;
+                item.classList.add('selected');
+            });
+        });
+
+        rightItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('paired')) return;
+                
+                if (selectedLeft) {
+                    // Tạo kết nối
+                    const colorClass = colors[colorIndex % 3];
+                    selectedLeft.classList.add('paired', colorClass);
+                    selectedLeft.classList.remove('selected');
+                    
+                    item.classList.add('paired', colorClass);
+                    
+                    // Lưu dữ liệu để chấm điểm
+                    pairs.push({
+                        left: selectedLeft.getAttribute('data-id'),
+                        right: item.getAttribute('data-match'),
+                        elements: [selectedLeft, item]
+                    });
+
+                    selectedLeft = null;
+                    colorIndex++;
+                }
+            });
+        });
+
+        function resetMatching() {
+            pairs = [];
+            colorIndex = 0;
+            selectedLeft = null;
+            document.querySelectorAll('.match-item').forEach(item => {
+                item.classList.remove('paired', 'selected', 'pair-color-1', 'pair-color-2', 'pair-color-3');
+            });
+        }
+
+        /* --- 3. LOGIC CHẤM ĐIỂM --- */
+        function checkAnswers() {
+            let totalScore = 0;
+            let correctCount = 0;
+            
+            // Lấy thông tin học sinh
+            const sName = document.getElementById('student-name').value.trim();
+            const sClass = document.getElementById('student-class').value.trim();
+            let greeting = "";
+            if (sName) {
+                greeting = `Học sinh: ${sName} ${sClass ? "- Lớp: " + sClass : ""}`;
+            }
+
+            // Xóa style cũ
+            document.querySelectorAll('.question-card').forEach(c => c.classList.remove('correct-border', 'wrong-border'));
+            document.querySelectorAll('.feedback-text').forEach(f => {
+                f.style.display = 'none';
+                f.innerHTML = '';
+            });
+
+            // 1. CHẤM KÉO THẢ (2.5 điểm - 0.5 mỗi mục)
+            let dndScore = 0;
+            const answersDnD = {
+                'item-an': 'essential',
+                'item-hoc': 'essential',
+                'item-ao': 'wants',
+                'item-dulich': 'wants',
+                'item-tk': 'savings'
+            };
+            let dndWrong = false;
+            
+            for (const [id, targetZone] of Object.entries(answersDnD)) {
+                const item = document.getElementById(id);
+                const parentZone = item.parentElement.getAttribute('data-type');
+                if (parentZone === targetZone) {
+                    dndScore += 0.5;
+                    item.style.border = "2px solid #4CAF50"; // Green
+                } else {
+                    item.style.border = "2px solid #F44336"; // Red
+                    dndWrong = true;
+                }
+            }
+            totalScore += dndScore;
+            
+            const card1 = document.getElementById('card-1');
+            const fb1 = document.getElementById('feedback-1');
+            if (dndScore === 2.5) {
+                card1.classList.add('correct-border');
+                correctCount++;
+            } else {
+                card1.classList.add('wrong-border');
+                fb1.style.display = 'block';
+                fb1.innerHTML = `Đáp án đúng: <br>
+                - Nhu cầu thiết yếu: Tiền ăn, Tiền học thêm<br>
+                - Mong muốn: Mua quần áo, Du lịch<br>
+                - Tiết kiệm: Tiết kiệm ngân hàng`;
+            }
+
+            // 2. CHẤM NỐI (1.5 điểm - 0.5 mỗi cặp)
+            let matchScore = 0;
+            // Key phải khớp logic trong HTML: logic-logic, true-true, false-false
+            // logic_test(logic) -> Điều kiện kiểm tra (logic)
+            // value_if_true(true) -> Khi đúng (true)
+            
+            pairs.forEach(pair => {
+                if (pair.left === pair.right) {
+                    matchScore += 0.5;
+                }
+            });
+            
+            totalScore += matchScore;
+            const card2 = document.getElementById('card-2');
+            const fb2 = document.getElementById('feedback-2');
+            
+            if (matchScore === 1.5) {
+                card2.classList.add('correct-border');
+                correctCount++;
+            } else {
+                card2.classList.add('wrong-border');
+                fb2.style.display = 'block';
+                fb2.innerHTML = `Chưa chính xác. Ghép đúng: <br>
+                - logical_test ➔ Điều kiện kiểm tra<br>
+                - value_if_true ➔ Giá trị khi đúng<br>
+                - value_if_false ➔ Giá trị khi sai`;
+            }
+
+            // 3. CHẤM TRẮC NGHIỆM (2 điểm - 1 mỗi câu)
+            // Câu 1: B
+            const q1Val = document.querySelector('input[name="q1"]:checked')?.value;
+            const fb3_1 = document.getElementById('feedback-3-1');
+            if (q1Val === 'B') {
+                totalScore += 1;
+                document.getElementById('mc-q1').classList.add('text-green-700');
+            } else {
+                document.getElementById('mc-q1').classList.add('text-red-700');
+                fb3_1.style.display = 'block';
+                fb3_1.innerText = "Đáp án đúng: B. =IF(logical_test, value_if_true, value_if_false)";
+            }
+
+            // Câu 2: C
+            const q2Val = document.querySelector('input[name="q2"]:checked')?.value;
+            const fb3_2 = document.getElementById('feedback-3-2');
+            if (q2Val === 'C') {
+                totalScore += 1;
+                document.getElementById('mc-q2').classList.add('text-green-700');
+            } else {
+                document.getElementById('mc-q2').classList.add('text-red-700');
+                fb3_2.style.display = 'block';
+                fb3_2.innerText = "Đáp án đúng: C. 50%";
+            }
+            
+            if(q1Val === 'B' && q2Val === 'C') {
+                 document.getElementById('card-3').classList.add('correct-border');
+                 correctCount++;
+            } else {
+                 document.getElementById('card-3').classList.add('wrong-border');
+            }
+
+            // 4. CHẤM ĐÚNG/SAI (2 điểm - 0.5 mỗi câu)
+            // a:S, b:D, c:D, d:S
+            const tfKey = { 'tf1': 'S', 'tf2': 'D', 'tf3': 'D', 'tf4': 'S' };
+            let tfScore = 0;
+            let tfWrongMsg = [];
+            
+            for (let i = 1; i <= 4; i++) {
+                const key = 'tf' + i;
+                const userVal = document.querySelector(`input[name="${key}"]:checked`)?.value;
+                const row = document.getElementById(`tf-row-${i}`);
+                
+                if (userVal === tfKey[key]) {
+                    tfScore += 0.5;
+                    row.classList.add('bg-green-100');
+                } else {
+                    row.classList.add('bg-red-50');
+                    // Logic to build message
+                    if(i==1) tfWrongMsg.push("a: SAI (Hàm IF trả về 1 trong 2 giá trị)");
+                    if(i==2) tfWrongMsg.push("b: ĐÚNG");
+                    if(i==3) tfWrongMsg.push("c: ĐÚNG");
+                    if(i==4) tfWrongMsg.push("d: SAI (Hàm IF rất phổ biến trong bảng tính)");
+                }
+            }
+            totalScore += tfScore;
+            const card4 = document.getElementById('card-4');
+            const fb4 = document.getElementById('feedback-4');
+            
+            if (tfScore === 2) {
+                card4.classList.add('correct-border');
+                correctCount++;
+            } else {
+                card4.classList.add('wrong-border');
+                fb4.style.display = 'block';
+                fb4.innerText = "Đáp án đúng: " + tfWrongMsg.join('; ');
+            }
+
+            // 5. CHẤM TÌNH HUỐNG (2 điểm)
+            // =IF(B2>50%,"Nhiều hơn","Ít hơn")
+            // Chấp nhận khoảng trắng, chữ hoa/thường, dấu phẩy hoặc chấm phẩy
+            let formulaInput = document.getElementById('input-formula').value.trim();
+            // Chuẩn hóa: xóa khoảng trắng, đổi về chữ thường, đổi ; thành ,
+            let cleanFormula = formulaInput.replace(/\s/g, '').toLowerCase().replace(/;/g, ',');
+            
+            // Các biến thể chấp nhận được
+            const possible1 = '=if(b2>50%,"nhiềuhơn","íthơn")';
+            const possible2 = '=if(b2>0.5,"nhiềuhơn","íthơn")';
+            
+            const card5 = document.getElementById('card-5');
+            const fb5 = document.getElementById('feedback-5');
+
+            if (cleanFormula === possible1 || cleanFormula === possible2) {
+                totalScore += 2;
+                card5.classList.add('correct-border');
+                correctCount++;
+            } else {
+                card5.classList.add('wrong-border');
+                fb5.style.display = 'block';
+                fb5.innerText = `Đáp án tham khảo: =IF(B2>50%, "Nhiều hơn", "Ít hơn")`;
+            }
+
+            // HIỂN THỊ TỔNG KẾT
+            showResult(totalScore, correctCount, greeting);
+        }
+
+        function showResult(score, count, greeting) {
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const scoreValue = document.getElementById('scoreValue');
+            
+            // Làm tròn điểm số lẻ
+            score = Math.round(score * 10) / 10;
+            
+            scoreValue.innerText = score + "/10";
+            scoreDisplay.style.display = 'block';
+            
+            let message = "";
+            let alertColor = "";
+
+            if (score >= 9) {
+                message = `Xuất sắc! Em làm rất tốt (Đúng ${count} phần lớn).`;
+                alertColor = "#2E7D32"; // Green
+            } else if (score >= 7) {
+                message = `Tốt! Cố gắng thêm chút nữa nhé.`;
+                alertColor = "#1565C0"; // Blue
+            } else if (score >= 5) {
+                message = `Cần luyện thêm! Hãy xem lại các lỗi sai màu đỏ.`;
+                alertColor = "#EF6C00"; // Orange
+            } else {
+                message = `Xem lại bài nhé! Em chưa nắm vững kiến thức.`;
+                alertColor = "#C62828"; // Red
+            }
+
+            let alertMsg = `TỔNG KẾT:\n`;
+            if (greeting) alertMsg += `${greeting}\n----------------\n`;
+            alertMsg += `Điểm số: ${score}/10\nSố câu hoàn toàn đúng: ${count}/5\n\nNhận xét: ${message}`;
+
+            // Dùng alert đẹp hoặc custom modal, ở đây dùng alert native cho đơn giản nhưng custom text
+            setTimeout(() => {
+                alert(alertMsg);
+            }, 300);
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            if(confirm("Em có chắc muốn làm lại từ đầu không?")) {
+                // 1. Reset Drag Drop
+                const originalParent = document.getElementById('drag-items');
+                const items = document.querySelectorAll('.draggable-item');
+                items.forEach(item => {
+                    item.style.border = "2px solid var(--color-blue)";
+                    originalParent.appendChild(item);
+                });
+
+                // 2. Reset Matching
+                resetMatching();
+
+                // 3. Reset Inputs
+                const radios = document.querySelectorAll('input[type="radio"]');
+                radios.forEach(r => r.checked = false);
+                document.getElementById('input-formula').value = "";
+                document.getElementById('student-name').value = "";
+                document.getElementById('student-class').value = "";
+
+
+                // 4. Reset Styles & Feedbacks
+                document.querySelectorAll('.question-card').forEach(c => c.classList.remove('correct-border', 'wrong-border'));
+                document.querySelectorAll('.feedback-text').forEach(f => f.style.display = 'none');
+                document.querySelectorAll('tr').forEach(tr => tr.classList.remove('bg-green-100', 'bg-red-50'));
+                document.getElementById('mc-q1').classList.remove('text-green-700', 'text-red-700');
+                document.getElementById('mc-q2').classList.remove('text-green-700', 'text-red-700');
+                
+                // Hide Score
+                document.getElementById('scoreDisplay').style.display = 'none';
+                
+                alert("Đã xóa dữ liệu, mời em làm lại!");
+            }
+        }
+
+    </script>
+</body>
+</html>
